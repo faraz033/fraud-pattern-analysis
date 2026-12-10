@@ -47,3 +47,30 @@ Import `v_txn_flags` and the three dimensions; relate them on the `*_key` column
 
 ## Test cases
 Duplicate `trans_num`, imbalanced classes, transactions around midnight.
+
+## Results
+
+Data: simulated card transactions (Kaggle, kartik2112). 200 cards sampled, 255,648 transactions, 1,573 fraud (0.62%). No nulls, duplicates or non-positive amounts found.
+
+| Rule | Flagged | True positives | Precision | Recall |
+|---|---|---|---|---|
+| Velocity (4+ in 1 hour) | 795 | 77 | 9.7% | 4.9% |
+| Amount (5x card average) | 4,581 | 814 | 17.8% | 51.8% |
+| Night (22:00-03:59) | 60,177 | 1,340 | 2.2% | 85.2% |
+| Combined (2 of 3 rules) | 1,738 | 722 | 41.5% | 45.9% |
+
+Python and Oracle give identical counts and scores.
+
+![Oracle checks](screenshots/oracle_checks.png)
+![Dashboard](screenshots/dashboard.png)
+
+## Insights
+- Fraud is rare (0.62%), so accuracy alone is misleading. Precision and recall are reported instead.
+- Fraud peaks at 22:00-23:00 and between 00:00 and 03:00. The Night rule catches 85% of fraud but flags many genuine transactions.
+- Requiring two rules together raises precision to 41.5% while keeping recall at 45.9%.
+- grocery_pos, shopping_net and misc_net have the most fraud cases by count.
+
+## Limitations
+- Rules use fixed thresholds, tuned on the training file only.
+- Results are from a 200-card sample of simulated data, not real transactions.
+- Velocity is weak in this dataset; thresholds could be tuned further.
