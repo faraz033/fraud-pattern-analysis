@@ -41,12 +41,14 @@ erDiagram
 ## Power BI
 Import `v_txn_flags` and the three dimensions; relate them on the `*_key` columns.
 - Cards: transactions, fraud rate, flagged, precision, recall
-- Charts: fraud by category, by hour, monthly trend
-- Table: flagged transactions
+- Charts: fraud by category, by hour, daily trend.- Table: flagged transactions
 - Slicers: month, category, state; drill-down: year > month > day
 
 ## Test cases
 Duplicate `trans_num`, imbalanced classes, transactions around midnight.
+
+## Data quality
+1,296,675 raw rows. 0 missing or bad values, 0 duplicate transactions, 0 non-positive amounts. Reports are in `reports/`.
 
 ## Results
 

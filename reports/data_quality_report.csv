@@ -1,0 +1,9 @@
+check,value
+raw_rows,1296675
+rows_missing_or_bad_values,0
+duplicate_transactions,0
+non_positive_amounts,0
+sampled_cards,200
+clean_rows,255648
+total_amount,17621557.19
+fraud_rows,1573

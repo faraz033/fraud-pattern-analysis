@@ -1,0 +1,5 @@
+rule,flagged,true_positives,precision,recall
+flag_velocity,795,77,0.0969,0.049
+flag_amount,4581,814,0.1777,0.5175
+flag_night,60177,1340,0.0223,0.8519
+flagged,1738,722,0.4154,0.459
