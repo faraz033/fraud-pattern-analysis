@@ -32,27 +32,31 @@ erDiagram
 
 ## Run
 1. `pip install pandas numpy oracledb`
-2. Put the Kaggle CSV in `data/raw/`
-3. `python python/clean.py data/raw/fraudTrain.csv --cards 200`
-4. Run `sql/01_schema.sql` in SQL Developer
-5. Set `ORA_USER`, `ORA_PASSWORD`, `ORA_DSN`, then `python python/load_oracle.py`
-6. Run `sql/02_views.sql`, then `sql/03_checks.sql`
+2. Put the Kaggle CSVs in `data/raw/`
+3. `python python/clean.py data/raw/fraudTrain.csv --cards 200` (or open `python/fraud_analysis.ipynb` for the full walkthrough)
+4. Run `python -m unittest python/test_rules.py -v` to verify cleaning and edge-case rules
+5. Run `sql/01_schema.sql` in SQL Developer
+6. Set `ORA_USER`, `ORA_PASSWORD`, `ORA_DSN`, then `python python/load_oracle.py`
+7. Run `sql/02_views.sql`, `sql/03_checks.sql`, and `sql/04_analytics.sql`
 
 ## Power BI
 Import `v_txn_flags` and the three dimensions; relate them on the `*_key` columns.
 - Cards: transactions, fraud rate, flagged, precision, recall
-- Charts: fraud by category, by hour, daily trend.- Table: flagged transactions
+- Charts: fraud by category, by hour, daily trend
+- Table: flagged transactions
 - Slicers: month, category, state; drill-down: year > month > day
 
 ## Test cases
-Duplicate `trans_num`, imbalanced classes, transactions around midnight.
+Automated in `python/test_rules.py`: duplicate `trans_num` removal, imbalanced class precision/recall edge cases, and transactions crossing midnight (`23:30`-`00:46` velocity window and `22:00`-`03:59` boundary checks).
 
 ## Data quality
-1,296,675 raw rows. 0 missing or bad values, 0 duplicate transactions, 0 non-positive amounts. Reports are in `reports/`.
+- `fraudTrain.csv`: 1,296,675 raw rows; 0 missing or bad values, 0 duplicate transactions, 0 non-positive amounts (200 cards sampled -> 255,648 rows).
+- `fraudTest.csv`: 555,719 raw rows; 0 missing or bad values, 0 duplicate transactions, 0 non-positive amounts.
+Reports are in `reports/`.
 
 ## Results
 
-Data: simulated card transactions (Kaggle, kartik2112). 200 cards sampled, 255,648 transactions, 1,573 fraud (0.62%). No nulls, duplicates or non-positive amounts found.
+**Train sample (`fraudTrain.csv`, 200 cards):** 255,648 transactions, 1,573 fraud (0.62%).
 
 | Rule | Flagged | True positives | Precision | Recall |
 |---|---|---|---|---|
@@ -61,7 +65,16 @@ Data: simulated card transactions (Kaggle, kartik2112). 200 cards sampled, 255,6
 | Night (22:00-03:59) | 60,177 | 1,340 | 2.2% | 85.2% |
 | Combined (2 of 3 rules) | 1,738 | 722 | 41.5% | 45.9% |
 
-Python and Oracle give identical counts and scores.
+**Out-of-sample test (`fraudTest.csv`, all cards):** 555,719 transactions, 2,145 fraud (0.39%).
+
+| Rule | Flagged | True positives | Precision | Recall |
+|---|---|---|---|---|
+| Velocity (4+ in 1 hour) | 2,493 | 108 | 4.3% | 5.0% |
+| Amount (5x card average) | 9,942 | 1,028 | 10.3% | 47.9% |
+| Night (22:00-03:59) | 130,139 | 1,807 | 1.4% | 84.2% |
+| Combined (2 of 3 rules) | 3,430 | 918 | 26.8% | 42.8% |
+
+Python and Oracle give identical counts and scores on the loaded sample.
 
 ![Oracle checks](screenshots/oracle_checks.png)
 ![Dashboard](screenshots/dashboard.png)
